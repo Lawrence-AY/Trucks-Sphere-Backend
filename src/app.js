@@ -106,10 +106,14 @@ const allowedCorsOrigins = [...new Set([
   // Add other deliberate development origins through CORS_ALLOWED_ORIGINS.
   'http://192.168.0.110:8081',
   'http://192.168.0.110:19006',
+  'http://192.168.15.112:8081',
+  'http://192.168.15.112:19006',
   'http://192.168.1.199:8081',
   'http://192.168.1.91:8081',
   'http://192.168.1.91:19006',
   'http://192.168.47.223:8081',
+  'http://197.248.200.201',
+  'http://197.248.200.201:8081',
   'http://192.168.47.223:19006',
   ...configuredCorsOrigins,
 ])];
