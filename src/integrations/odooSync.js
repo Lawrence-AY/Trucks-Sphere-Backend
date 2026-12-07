@@ -64,6 +64,7 @@ async function validateSchema(call, mappings = contracts) {
 async function syncRecord(call, slug, record, contract = contracts[slug]) {
   if (slug === 'fuels' && (!String(record.fmsTransactionId || '').trim() || !(Number(record.fuelAmount) > 0) || String(record.status || '').toLowerCase() !== 'completed')) return 'skipped';
   if (slug === 'stocks' && !record.mifNumber) return 'skipped';
+  if (slug === 'materials' && record.active == null) record = { ...record, active: true };
   const values = payloadFor(slug, record, contract);
   const model = contract.model;
   const idField = contract.fields.find(field => field.source === 'id').name;
