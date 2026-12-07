@@ -52,6 +52,30 @@ function normalizeCaptureDates(row, observedAt, offset = '+03:00') {
       result.__accessDateCorrection = { field: 'TARIH2', from: secondDate, to: firstDate, reason: 'STALE_PRIOR_DATE_SAME_DAY_CLOCK' };
     }
   }
+  // Some Access records contain yesterday's first date, a stale older second
+  // date, and the two clock fields in reverse order. In that unambiguous
+  // pattern, keep the capture on yesterday and restore chronological clocks.
+  const localDate = new Date(`${localDay}T00:00:00Z`);
+  localDate.setUTCDate(localDate.getUTCDate() - 1);
+  const yesterday = localDate.toISOString().slice(0, 10);
+  const currentFirstDate = String(result.TARIH1 || '').slice(0, 10);
+  const currentSecondDate = String(result.TARIH2 || '').slice(0, 10);
+  const currentFirstClock = clock('SAAT1');
+  const currentSecondClock = clock('SAAT2');
+  if (currentFirstDate === yesterday && valid(currentSecondDate) && currentSecondDate < currentFirstDate
+    && currentFirstClock && currentSecondClock) {
+    const firstSeconds = Number(currentFirstClock[1]) * 3600 + Number(currentFirstClock[2]) * 60 + Number(currentFirstClock[3]);
+    const secondSeconds = Number(currentSecondClock[1]) * 3600 + Number(currentSecondClock[2]) * 60 + Number(currentSecondClock[3]);
+    if (firstSeconds > secondSeconds) {
+      const firstTime = result.SAAT1;
+      result.TARIH2 = currentFirstDate + String(result.TARIH2).slice(10);
+      result.SAAT1 = result.SAAT2;
+      result.SAAT2 = firstTime;
+      result.__accessDateCorrection = { fields: ['TARIH2', 'SAAT1', 'SAAT2'], from: { TARIH2: currentSecondDate,
+        SAAT1: firstTime, SAAT2: result.SAAT1 }, to: { TARIH2: currentFirstDate, SAAT1: result.SAAT1, SAAT2: result.SAAT2 },
+      reason: 'STALE_DATE_AND_REVERSED_CLOCKS' };
+    }
+  }
   return result;
 }
 module.exports = { normalizeCaptureDates };

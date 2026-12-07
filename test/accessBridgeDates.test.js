@@ -50,3 +50,13 @@ test('loading tickets use corrected local date and stable identity', () => {
   assert.equal(parsed.date, '2026-06-12');
   assert.equal(parsed.key, parseCapture({ ...event, payload: JSON.stringify({ ...row, TARIH1: '2026-06-12T00:00:00' }) }, config).key);
 });
+
+test('yesterday capture with stale date and reversed clocks is repaired chronologically', () => {
+  const row = { TARIH1: '2026-12-06T00:00:00', TARIH2: '2026-06-13T00:00:00',
+    SAAT1: '1899-12-30T16:19:59', SAAT2: '1899-12-30T11:08:12' };
+  const fixed = normalizeCaptureDates(row, '2026-12-07T12:00:00Z');
+  assert.equal(fixed.TARIH2, '2026-12-06T00:00:00');
+  assert.equal(fixed.SAAT1, row.SAAT2);
+  assert.equal(fixed.SAAT2, row.SAAT1);
+  assert.equal(fixed.__accessDateCorrection.reason, 'STALE_DATE_AND_REVERSED_CLOCKS');
+});
