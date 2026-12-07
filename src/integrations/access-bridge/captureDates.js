@@ -52,30 +52,6 @@ function normalizeCaptureDates(row, observedAt, offset = '+03:00') {
       result.__accessDateCorrection = { field: 'TARIH2', from: secondDate, to: firstDate, reason: 'STALE_PRIOR_DATE_SAME_DAY_CLOCK' };
     }
   }
-  // If chronology is still impossible, Access may have mixed day/month
-  // ordering between the two date fields. Use an alternate interpretation
-  // only when exactly one date swap makes the captured sequence chronological.
-  const chronologyFirst = String(result.TARIH1 || '').slice(0, 10);
-  const chronologySecond = String(result.TARIH2 || '').slice(0, 10);
-  if (valid(chronologyFirst) && valid(chronologySecond) && chronologySecond < chronologyFirst) {
-    const alternatives = [];
-    for (const field of ['TARIH1', 'TARIH2']) {
-      const value = String(result[field] || '');
-      const parts = value.match(/^(\d{4})[\/-](\d{2})[\/-](\d{2})(?=$|[T ])/);
-      if (!parts) continue;
-      const swapped = `${parts[1]}-${parts[3]}-${parts[2]}`;
-      if (!valid(swapped)) continue;
-      const first = field === 'TARIH1' ? swapped : chronologyFirst;
-      const second = field === 'TARIH2' ? swapped : chronologySecond;
-      if (second >= first) alternatives.push({ field, value, swapped, first, second });
-    }
-    if (alternatives.length === 1) {
-      const correction = alternatives[0];
-      result[correction.field] = correction.swapped + correction.value.slice(10);
-      result.__accessDateCorrection = { field: correction.field, from: correction.value.slice(0, 10), to: correction.swapped,
-        reason: 'MIXED_DAY_MONTH_ORDER_CHRONOLOGY' };
-    }
-  }
   return result;
 }
 module.exports = { normalizeCaptureDates };
