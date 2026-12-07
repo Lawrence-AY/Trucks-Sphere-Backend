@@ -50,3 +50,12 @@ test('loading tickets use corrected local date and stable identity', () => {
   assert.equal(parsed.date, '2026-06-12');
   assert.equal(parsed.key, parseCapture({ ...event, payload: JSON.stringify({ ...row, TARIH1: '2026-06-12T00:00:00' }) }, config).key);
 });
+
+test('mixed date ordering is corrected when only one swap restores chronology', () => {
+  const row = { TARIH1: '2026-12-06T00:00:00', TARIH2: '2026-06-13T00:00:00',
+    SAAT1: '1899-12-30T16:19:59', SAAT2: '1899-12-30T11:08:12' };
+  const fixed = normalizeCaptureDates(row, '2026-12-07T12:00:00Z');
+  assert.equal(fixed.TARIH1, '2026-06-12T00:00:00');
+  assert.equal(fixed.TARIH2, row.TARIH2);
+  assert.equal(fixed.__accessDateCorrection.reason, 'MIXED_DAY_MONTH_ORDER_CHRONOLOGY');
+});
