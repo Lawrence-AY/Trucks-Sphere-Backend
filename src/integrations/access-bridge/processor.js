@@ -190,8 +190,8 @@ async function resolveCustomCapture(repository, row, config, vehicle, capturedDr
     vendor = {
       id: vendorId,
       vendorId,
-      companyName: vendorName,
-      name: vendorName,
+      companyName: vendorMatch.canonicalName || vendorName,
+      name: vendorMatch.canonicalName || vendorName,
       contactPerson: '',
       phone: '',
       email: '',

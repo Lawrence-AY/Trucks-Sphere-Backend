@@ -41,6 +41,13 @@ const KNOWN_VENDOR_ALIASES = new Map([
   ['tile center', 'tile and carpet centre'],
 ]);
 
+// These are distinct vendor entities. If the registry has no exact record yet,
+// let the access bridge create the vendor instead of fuzzy-matching it to one
+// of the names contained in the label.
+const STANDALONE_VENDOR_NAMES = new Map([
+  ['tononoka limited metro concepts', 'TONONOKA LIMITED/METRO CONCEPTS'],
+]);
+
 function tokenize(value) {
   return String(value == null ? '' : value)
     .toLowerCase()
@@ -147,6 +154,10 @@ function matchVendor(name, vendors = [], options = {}) {
   const exact = vendors.find(v => vendorNames(v).some(vn => normalizeName(vn) === knownName));
   if (exact) {
     return { status: 'exact', method: 'normalized', match: exact, score: 1, originalName: original, candidates: [] };
+  }
+
+  if (STANDALONE_VENDOR_NAMES.has(normalized)) {
+    return { status: 'no_match', method: 'known-standalone', match: null, score: 0, originalName: original, canonicalName: STANDALONE_VENDOR_NAMES.get(normalized), candidates: [] };
   }
 
   const scored = vendors
