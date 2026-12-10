@@ -38,6 +38,7 @@ const KNOWN_VENDOR_ALIASES = new Map([
   ['hindi gen agency limited', 'hindi general agencies limited'],
   ['hindi gen agency ltd', 'hindi general agencies limited'],
   ['spades atlas', 'spades atlas company limited'],
+  ['tile center', 'tile and carpet centre'],
 ]);
 
 function tokenize(value) {

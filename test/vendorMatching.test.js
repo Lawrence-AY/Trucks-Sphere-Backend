@@ -135,3 +135,4 @@ test('SPADES ATLAS resolves to SPADES ATLAS COMPANY LIMITED', () => {
   assert.strictEqual(water.status, 'exact');
   assert.strictEqual(water.match.id, 'V008');
 });
+
